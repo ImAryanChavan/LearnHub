@@ -1,0 +1,1183 @@
+import React, { useState } from 'react';
+import { Play, CheckCircle, XCircle, Code, Book, Cpu, Zap, Binary, CircuitBoard } from 'lucide-react';
+
+const LearningPlatform = () => {
+  const [activeSection, setActiveSection] = useState('digital');
+  const [activeTab, setActiveTab] = useState('conversion');
+  
+  const [conversionType, setConversionType] = useState('decimal-to-binary');
+  const [inputNumber, setInputNumber] = useState('');
+  const [conversionResult, setConversionResult] = useState('');
+  const [conversionSteps, setConversionSteps] = useState([]);
+  const [selectedFlipFlop, setSelectedFlipFlop] = useState('sr');
+  const [selectedCounter, setSelectedCounter] = useState('up');
+  const [gateType, setGateType] = useState('AND');
+  
+  const [circuitFlipFlops, setCircuitFlipFlops] = useState([]);
+  const [draggedFlipFlop, setDraggedFlipFlop] = useState(null);
+  const [nextFlipFlopId, setNextFlipFlopId] = useState(1);
+  const [ffConnections, setFFConnections] = useState([]);
+  const [ffConnectingFrom, setFFConnectingFrom] = useState(null);
+  const [ffConnectionMode, setFFConnectionMode] = useState(false);
+  const [gateInputs, setGateInputs] = useState([0, 0, 0]);
+  const [gateOutput, setGateOutput] = useState(0);
+  const [numInputs, setNumInputs] = useState(2);
+  
+  const [circuitGates, setCircuitGates] = useState([]);
+  const [draggedGate, setDraggedGate] = useState(null);
+  const [nextGateId, setNextGateId] = useState(1);
+  const [connections, setConnections] = useState([]);
+  const [connectingFrom, setConnectingFrom] = useState(null);
+  const [connectionMode, setConnectionMode] = useState(false);
+  
+  const [selectedProblem, setSelectedProblem] = useState(0);
+  const [selectedLanguage, setSelectedLanguage] = useState('python');
+  const [pythonCode, setPythonCode] = useState('');
+  const [cCode, setCCode] = useState('');
+  const [feedback, setFeedback] = useState('');
+
+  const problems = [
+    {
+      title: "Sum of Two Numbers",
+      pseudocode: "ALGORITHM: Calculate Sum of Two Numbers\nINPUT: two numbers a and b\nOUTPUT: sum of a and b\n\nBEGIN\n  READ a\n  READ b\n  sum = a + b\n  PRINT sum\nEND",
+      pythonSolutions: ["a = int(input())\nb = int(input())\nsum = a + b\nprint(sum)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int a, b, sum;\n    scanf(\"%d\", &a);\n    scanf(\"%d\", &b);\n    sum = a + b;\n    printf(\"%d\", sum);\n    return 0;\n}"]
+    },
+    {
+      title: "Check Even or Odd",
+      pseudocode: "ALGORITHM: Check if Number is Even or Odd\nINPUT: a number n\nOUTPUT: \"Even\" or \"Odd\"\n\nBEGIN\n  READ n\n  IF n % 2 == 0 THEN\n    PRINT \"Even\"\n  ELSE\n    PRINT \"Odd\"\n  END IF\nEND",
+      pythonSolutions: ["n = int(input())\nif n % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    if (n % 2 == 0)\n        printf(\"Even\");\n    else\n        printf(\"Odd\");\n    return 0;\n}"]
+    },
+    {
+      title: "Factorial of a Number",
+      pseudocode: "ALGORITHM: Calculate Factorial\nINPUT: a number n\nOUTPUT: factorial of n\n\nBEGIN\n  READ n\n  factorial = 1\n  FOR i = 1 TO n DO\n    factorial = factorial * i\n  END FOR\n  PRINT factorial\nEND",
+      pythonSolutions: ["n = int(input())\nfactorial = 1\nfor i in range(1, n + 1):\n    factorial = factorial * i\nprint(factorial)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, i, factorial = 1;\n    scanf(\"%d\", &n);\n    for (i = 1; i <= n; i++) {\n        factorial = factorial * i;\n    }\n    printf(\"%d\", factorial);\n    return 0;\n}"]
+    },
+    {
+      title: "Find Maximum of Three Numbers",
+      pseudocode: "ALGORITHM: Find Maximum of Three Numbers\nINPUT: three numbers a, b, c\nOUTPUT: maximum number\n\nBEGIN\n  READ a, b, c\n  max = a\n  IF b > max THEN\n    max = b\n  END IF\n  IF c > max THEN\n    max = c\n  END IF\n  PRINT max\nEND",
+      pythonSolutions: ["a = int(input())\nb = int(input())\nc = int(input())\nmax = a\nif b > max:\n    max = b\nif c > max:\n    max = c\nprint(max)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int a, b, c, max;\n    scanf(\"%d\", &a);\n    scanf(\"%d\", &b);\n    scanf(\"%d\", &c);\n    max = a;\n    if (b > max)\n        max = b;\n    if (c > max)\n        max = c;\n    printf(\"%d\", max);\n    return 0;\n}"]
+    },
+    {
+      title: "Sum of First N Natural Numbers",
+      pseudocode: "ALGORITHM: Calculate Sum of First N Numbers\nINPUT: a number n\nOUTPUT: sum of first n natural numbers\n\nBEGIN\n  READ n\n  sum = 0\n  FOR i = 1 TO n DO\n    sum = sum + i\n  END FOR\n  PRINT sum\nEND",
+      pythonSolutions: ["n = int(input())\nsum = 0\nfor i in range(1, n + 1):\n    sum = sum + i\nprint(sum)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, i, sum = 0;\n    scanf(\"%d\", &n);\n    for (i = 1; i <= n; i++) {\n        sum = sum + i;\n    }\n    printf(\"%d\", sum);\n    return 0;\n}"]
+    },
+    {
+      title: "Check Prime Number",
+      pseudocode: "ALGORITHM: Check if Number is Prime\nINPUT: a number n\nOUTPUT: \"Prime\" or \"Not Prime\"\n\nBEGIN\n  READ n\n  IF n <= 1 THEN\n    PRINT \"Not Prime\"\n  ELSE\n    isPrime = TRUE\n    FOR i = 2 TO n/2 DO\n      IF n % i == 0 THEN\n        isPrime = FALSE\n        BREAK\n      END IF\n    END FOR\n    IF isPrime THEN\n      PRINT \"Prime\"\n    ELSE\n      PRINT \"Not Prime\"\n    END IF\n  END IF\nEND",
+      pythonSolutions: ["n = int(input())\nif n <= 1:\n    print(\"Not Prime\")\nelse:\n    isprime = True\n    for i in range(2, n // 2 + 1):\n        if n % i == 0:\n            isprime = False\n            break\n    if isprime:\n        print(\"Prime\")\n    else:\n        print(\"Not Prime\")"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, i, isprime = 1;\n    scanf(\"%d\", &n);\n    if (n <= 1) {\n        printf(\"Not Prime\");\n    } else {\n        for (i = 2; i <= n / 2; i++) {\n            if (n % i == 0) {\n                isprime = 0;\n                break;\n            }\n        }\n        if (isprime)\n            printf(\"Prime\");\n        else\n            printf(\"Not Prime\");\n    }\n    return 0;\n}"]
+    },
+    {
+      title: "Reverse a Number",
+      pseudocode: "ALGORITHM: Reverse a Number\nINPUT: a number n\nOUTPUT: reversed number\n\nBEGIN\n  READ n\n  reverse = 0\n  WHILE n > 0 DO\n    digit = n % 10\n    reverse = reverse * 10 + digit\n    n = n / 10\n  END WHILE\n  PRINT reverse\nEND",
+      pythonSolutions: ["n = int(input())\nreverse = 0\nwhile n > 0:\n    digit = n % 10\n    reverse = reverse * 10 + digit\n    n = n // 10\nprint(reverse)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, reverse = 0, digit;\n    scanf(\"%d\", &n);\n    while (n > 0) {\n        digit = n % 10;\n        reverse = reverse * 10 + digit;\n        n = n / 10;\n    }\n    printf(\"%d\", reverse);\n    return 0;\n}"]
+    },
+    {
+      title: "Fibonacci Sequence",
+      pseudocode: "ALGORITHM: Print First N Fibonacci Numbers\nINPUT: a number n\nOUTPUT: first n fibonacci numbers\n\nBEGIN\n  READ n\n  a = 0\n  b = 1\n  FOR i = 1 TO n DO\n    PRINT a\n    temp = a + b\n    a = b\n    b = temp\n  END FOR\nEND",
+      pythonSolutions: ["n = int(input())\na = 0\nb = 1\nfor i in range(n):\n    print(a)\n    temp = a + b\n    a = b\n    b = temp"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, i, a = 0, b = 1, temp;\n    scanf(\"%d\", &n);\n    for (i = 0; i < n; i++) {\n        printf(\"%d \", a);\n        temp = a + b;\n        a = b;\n        b = temp;\n    }\n    return 0;\n}"]
+    },
+    {
+      title: "Armstrong Number",
+      pseudocode: "ALGORITHM: Check Armstrong Number\nINPUT: a number n\nOUTPUT: \"Armstrong\" or \"Not Armstrong\"\n\nBEGIN\n  READ n\n  temp = n\n  sum = 0\n  WHILE temp > 0 DO\n    digit = temp % 10\n    sum = sum + (digit * digit * digit)\n    temp = temp / 10\n  END WHILE\n  IF sum == n THEN\n    PRINT \"Armstrong\"\n  ELSE\n    PRINT \"Not Armstrong\"\n  END IF\nEND",
+      pythonSolutions: ["n = int(input())\ntemp = n\nsum = 0\nwhile temp > 0:\n    digit = temp % 10\n    sum = sum + (digit * digit * digit)\n    temp = temp // 10\nif sum == n:\n    print(\"Armstrong\")\nelse:\n    print(\"Not Armstrong\")"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, temp, sum = 0, digit;\n    scanf(\"%d\", &n);\n    temp = n;\n    while (temp > 0) {\n        digit = temp % 10;\n        sum = sum + (digit * digit * digit);\n        temp = temp / 10;\n    }\n    if (sum == n)\n        printf(\"Armstrong\");\n    else\n        printf(\"Not Armstrong\");\n    return 0;\n}"]
+    },
+    {
+      title: "Greatest Common Divisor (GCD)",
+      pseudocode: "ALGORITHM: Find GCD of Two Numbers\nINPUT: two numbers a and b\nOUTPUT: GCD of a and b\n\nBEGIN\n  READ a, b\n  WHILE b != 0 DO\n    temp = b\n    b = a % b\n    a = temp\n  END WHILE\n  PRINT a\nEND",
+      pythonSolutions: ["a = int(input())\nb = int(input())\nwhile b != 0:\n    temp = b\n    b = a % b\n    a = temp\nprint(a)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int a, b, temp;\n    scanf(\"%d\", &a);\n    scanf(\"%d\", &b);\n    while (b != 0) {\n        temp = b;\n        b = a % b;\n        a = temp;\n    }\n    printf(\"%d\", a);\n    return 0;\n}"]
+    },
+    {
+      title: "Palindrome Number",
+      pseudocode: "ALGORITHM: Check if Number is Palindrome\nINPUT: a number n\nOUTPUT: \"Palindrome\" or \"Not Palindrome\"\n\nBEGIN\n  READ n\n  original = n\n  reverse = 0\n  WHILE n > 0 DO\n    digit = n % 10\n    reverse = reverse * 10 + digit\n    n = n / 10\n  END WHILE\n  IF original == reverse THEN\n    PRINT \"Palindrome\"\n  ELSE\n    PRINT \"Not Palindrome\"\n  END IF\nEND",
+      pythonSolutions: ["n = int(input())\noriginal = n\nreverse = 0\nwhile n > 0:\n    digit = n % 10\n    reverse = reverse * 10 + digit\n    n = n // 10\nif original == reverse:\n    print(\"Palindrome\")\nelse:\n    print(\"Not Palindrome\")"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, original, reverse = 0, digit;\n    scanf(\"%d\", &n);\n    original = n;\n    while (n > 0) {\n        digit = n % 10;\n        reverse = reverse * 10 + digit;\n        n = n / 10;\n    }\n    if (original == reverse)\n        printf(\"Palindrome\");\n    else\n        printf(\"Not Palindrome\");\n    return 0;\n}"]
+    },
+    {
+      title: "Print Multiplication Table",
+      pseudocode: "ALGORITHM: Print Multiplication Table\nINPUT: a number n\nOUTPUT: multiplication table of n\n\nBEGIN\n  READ n\n  FOR i = 1 TO 10 DO\n    result = n * i\n    PRINT n, \"x\", i, \"=\", result\n  END FOR\nEND",
+      pythonSolutions: ["n = int(input())\nfor i in range(1, 11):\n    result = n * i\n    print(n, \"x\", i, \"=\", result)"],
+      cSolutions: ["#include <stdio.h>\nint main() {\n    int n, i, result;\n    scanf(\"%d\", &n);\n    for (i = 1; i <= 10; i++) {\n        result = n * i;\n        printf(\"%d x %d = %d\\n\", n, i, result);\n    }\n    return 0;\n}"]
+    }
+  ];
+
+  const decimalToBinary = (num) => {
+    const steps = [];
+    let n = parseInt(num);
+    let binary = '';
+    
+    if (n === 0) return { result: '0', steps: ['0 in binary is 0'] };
+    
+    while (n > 0) {
+      const remainder = n % 2;
+      binary = remainder + binary;
+      steps.push(n + ' ÷ 2 = ' + Math.floor(n/2) + ' remainder ' + remainder);
+      n = Math.floor(n / 2);
+    }
+    
+    return { result: binary, steps };
+  };
+
+  const decimalToHexadecimal = (num) => {
+    const steps = [];
+    let n = parseInt(num);
+    let hex = '';
+    const hexDigits = '0123456789ABCDEF';
+    
+    if (n === 0) return { result: '0', steps: ['0 in hexadecimal is 0'] };
+    
+    while (n > 0) {
+      const remainder = n % 16;
+      hex = hexDigits[remainder] + hex;
+      steps.push(n + ' ÷ 16 = ' + Math.floor(n/16) + ' remainder ' + remainder + ' (' + hexDigits[remainder] + ')');
+      n = Math.floor(n / 16);
+    }
+    
+    return { result: hex, steps };
+  };
+
+  const decimalToOctal = (num) => {
+    const steps = [];
+    let n = parseInt(num);
+    let octal = '';
+    
+    if (n === 0) return { result: '0', steps: ['0 in octal is 0'] };
+    
+    while (n > 0) {
+      const remainder = n % 8;
+      octal = remainder + octal;
+      steps.push(n + ' ÷ 8 = ' + Math.floor(n/8) + ' remainder ' + remainder);
+      n = Math.floor(n / 8);
+    }
+    
+    return { result: octal, steps };
+  };
+
+  const binaryToDecimal = (binary) => {
+    const steps = [];
+    let decimal = 0;
+    const len = binary.length;
+    
+    for (let i = 0; i < len; i++) {
+      const bit = parseInt(binary[len - 1 - i]);
+      const value = bit * Math.pow(2, i);
+      decimal += value;
+      steps.push(binary[len - 1 - i] + ' × 2^' + i + ' = ' + value);
+    }
+    
+    return { result: decimal.toString(), steps };
+  };
+
+  const handleConversion = () => {
+    if (!inputNumber) {
+      setConversionResult('Please enter a number');
+      setConversionSteps([]);
+      return;
+    }
+
+    let allResults = {};
+    let allSteps = [];
+
+    if (conversionType === 'decimal-to-binary' || conversionType === 'decimal-to-all') {
+      const binary = decimalToBinary(inputNumber);
+      const hex = decimalToHexadecimal(inputNumber);
+      const octal = decimalToOctal(inputNumber);
+      
+      allResults = {
+        binary: binary.result,
+        hexadecimal: hex.result,
+        octal: octal.result,
+        decimal: inputNumber
+      };
+      
+      allSteps = [
+        { type: 'Binary', steps: binary.steps },
+        { type: 'Hexadecimal', steps: hex.steps },
+        { type: 'Octal', steps: octal.steps }
+      ];
+    } else if (conversionType === 'binary-to-decimal') {
+      const result = binaryToDecimal(inputNumber);
+      const decimal = result.result;
+      const hex = decimalToHexadecimal(decimal);
+      const octal = decimalToOctal(decimal);
+      
+      allResults = {
+        decimal: decimal,
+        hexadecimal: hex.result,
+        octal: octal.result,
+        binary: inputNumber
+      };
+      
+      allSteps = [
+        { type: 'Decimal', steps: result.steps },
+        { type: 'Hexadecimal', steps: hex.steps },
+        { type: 'Octal', steps: octal.steps }
+      ];
+    }
+    
+    setConversionResult(allResults);
+    setConversionSteps(allSteps);
+  };
+
+  const calculateGateOutput = (type, inputs, numInputs) => {
+    const activeInputs = inputs.slice(0, numInputs);
+    
+    if (type === 'AND') {
+      return activeInputs.every(i => i === 1) ? 1 : 0;
+    } else if (type === 'OR') {
+      return activeInputs.some(i => i === 1) ? 1 : 0;
+    } else if (type === 'NOT') {
+      return inputs[0] ? 0 : 1;
+    } else if (type === 'NAND') {
+      return activeInputs.every(i => i === 1) ? 0 : 1;
+    } else if (type === 'NOR') {
+      return activeInputs.some(i => i === 1) ? 0 : 1;
+    } else if (type === 'XOR') {
+      return activeInputs.filter(i => i === 1).length % 2 === 1 ? 1 : 0;
+    } else if (type === 'XNOR') {
+      return activeInputs.filter(i => i === 1).length % 2 === 0 ? 1 : 0;
+    }
+    return 0;
+  };
+
+  const handleGateCalculation = () => {
+    const output = calculateGateOutput(gateType, gateInputs, numInputs);
+    setGateOutput(output);
+  };
+
+  const getGateSymbol = (type) => {
+    const symbols = {
+      'AND': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 L 30 5 Q 50 5 50 20 Q 50 35 30 35 L 10 35 Z" fill="white" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="12" x2="10" y2="12" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="28" x2="10" y2="28" stroke="black" strokeWidth="2"/>
+          <line x1="50" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      ),
+      'OR': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 Q 20 5 30 5 Q 50 10 50 20 Q 50 30 30 35 Q 20 35 10 35 Q 15 20 10 5" fill="white" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="12" x2="10" y2="12" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="28" x2="10" y2="28" stroke="black" strokeWidth="2"/>
+          <line x1="50" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      ),
+      'NOT': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 L 45 20 L 10 35 Z" fill="white" stroke="black" strokeWidth="2"/>
+          <circle cx="48" cy="20" r="3" fill="white" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="20" x2="10" y2="20" stroke="black" strokeWidth="2"/>
+          <line x1="51" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      ),
+      'NAND': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 L 30 5 Q 47 5 47 20 Q 47 35 30 35 L 10 35 Z" fill="white" stroke="black" strokeWidth="2"/>
+          <circle cx="50" cy="20" r="3" fill="white" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="12" x2="10" y2="12" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="28" x2="10" y2="28" stroke="black" strokeWidth="2"/>
+          <line x1="53" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      ),
+      'NOR': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 Q 20 5 30 5 Q 47 10 47 20 Q 47 30 30 35 Q 20 35 10 35 Q 15 20 10 5" fill="white" stroke="black" strokeWidth="2"/>
+          <circle cx="50" cy="20" r="3" fill="white" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="12" x2="10" y2="12" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="28" x2="10" y2="28" stroke="black" strokeWidth="2"/>
+          <line x1="53" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      ),
+      'XOR': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 Q 20 5 30 5 Q 50 10 50 20 Q 50 30 30 35 Q 20 35 10 35 Q 15 20 10 5" fill="white" stroke="black" strokeWidth="2"/>
+          <path d="M 5 5 Q 10 20 5 35" fill="none" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="12" x2="10" y2="12" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="28" x2="10" y2="28" stroke="black" strokeWidth="2"/>
+          <line x1="50" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      ),
+      'XNOR': (
+        <svg width="60" height="40" viewBox="0 0 60 40">
+          <path d="M 10 5 Q 20 5 30 5 Q 47 10 47 20 Q 47 30 30 35 Q 20 35 10 35 Q 15 20 10 5" fill="white" stroke="black" strokeWidth="2"/>
+          <path d="M 5 5 Q 10 20 5 35" fill="none" stroke="black" strokeWidth="2"/>
+          <circle cx="50" cy="20" r="3" fill="white" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="12" x2="10" y2="12" stroke="black" strokeWidth="2"/>
+          <line x1="0" y1="28" x2="10" y2="28" stroke="black" strokeWidth="2"/>
+          <line x1="53" y1="20" x2="60" y2="20" stroke="black" strokeWidth="2"/>
+        </svg>
+      )
+    };
+    return symbols[type] || symbols['AND'];
+  };
+
+  const startConnection = (gateId, isOutput, pinIndex = 0) => {
+    setConnectionMode(true);
+    setConnectingFrom({ gateId, isOutput, pinIndex });
+  };
+
+  const completeConnection = (toGateId, toInputIndex) => {
+    if (connectingFrom && connectingFrom.isOutput) {
+      const newConnection = {
+        from: connectingFrom.gateId,
+        to: toGateId,
+        toInput: toInputIndex
+      };
+      setConnections([...connections, newConnection]);
+      
+      // Update the target gate's input based on source gate's output
+      const sourceGate = circuitGates.find(g => g.id === connectingFrom.gateId);
+      if (sourceGate) {
+        const newGates = [...circuitGates];
+        const targetGateIndex = newGates.findIndex(g => g.id === toGateId);
+        if (targetGateIndex !== -1) {
+          newGates[targetGateIndex].inputs[toInputIndex] = sourceGate.output;
+          newGates[targetGateIndex].output = calculateGateOutput(
+            newGates[targetGateIndex].type,
+            newGates[targetGateIndex].inputs,
+            newGates[targetGateIndex].inputs.length
+          );
+          setCircuitGates(newGates);
+        }
+      }
+    }
+    setConnectingFrom(null);
+    setConnectionMode(false);
+  };
+
+  const updateGateOutput = (gateId, inputIndex, value) => {
+    const newGates = [...circuitGates];
+    const gateIndex = newGates.findIndex(g => g.id === gateId);
+    
+    if (gateIndex !== -1) {
+      newGates[gateIndex].inputs[inputIndex] = value;
+      newGates[gateIndex].output = calculateGateOutput(
+        newGates[gateIndex].type,
+        newGates[gateIndex].inputs,
+        newGates[gateIndex].inputs.length
+      );
+      
+      // Propagate changes through connected gates
+      const connectedGates = connections.filter(c => c.from === gateId);
+      connectedGates.forEach(conn => {
+        const targetGateIndex = newGates.findIndex(g => g.id === conn.to);
+        if (targetGateIndex !== -1) {
+          newGates[targetGateIndex].inputs[conn.toInput] = newGates[gateIndex].output;
+          newGates[targetGateIndex].output = calculateGateOutput(
+            newGates[targetGateIndex].type,
+            newGates[targetGateIndex].inputs,
+            newGates[targetGateIndex].inputs.length
+          );
+        }
+      });
+      
+      setCircuitGates(newGates);
+    }
+  };
+
+  const removeGate = (gateId) => {
+    setCircuitGates(circuitGates.filter(g => g.id !== gateId));
+    setConnections(connections.filter(c => c.from !== gateId && c.to !== gateId));
+  };
+
+  const startFFConnection = (flipFlopId, isOutput, pinType) => {
+    setFFConnectionMode(true);
+    setFFConnectingFrom({ flipFlopId, isOutput, pinType });
+  };
+
+  const completeFFConnection = (toFlipFlopId, toInputType) => {
+    if (ffConnectingFrom && ffConnectingFrom.isOutput) {
+      const newConnection = {
+        from: ffConnectingFrom.flipFlopId,
+        fromPin: ffConnectingFrom.pinType,
+        to: toFlipFlopId,
+        toPin: toInputType
+      };
+      setFFConnections([...ffConnections, newConnection]);
+      
+      // Update the target flip-flop's input based on source flip-flop's output
+      const sourceFF = circuitFlipFlops.find(ff => ff.id === ffConnectingFrom.flipFlopId);
+      if (sourceFF) {
+        const newFFs = [...circuitFlipFlops];
+        const targetFFIndex = newFFs.findIndex(ff => ff.id === toFlipFlopId);
+        if (targetFFIndex !== -1) {
+          if (ffConnectingFrom.pinType === 'Q') {
+            newFFs[targetFFIndex].inputs[toInputType] = sourceFF.Q;
+          } else if (ffConnectingFrom.pinType === 'Qbar') {
+            newFFs[targetFFIndex].inputs[toInputType] = sourceFF.Qbar;
+          }
+          setCircuitFlipFlops(newFFs);
+        }
+      }
+    }
+    setFFConnectingFrom(null);
+    setFFConnectionMode(false);
+  };
+
+  const updateFlipFlopInput = (ffId, inputType, value) => {
+    const newFFs = [...circuitFlipFlops];
+    const ffIndex = newFFs.findIndex(ff => ff.id === ffId);
+    
+    if (ffIndex !== -1) {
+      newFFs[ffIndex].inputs[inputType] = value;
+      
+      // Calculate outputs based on flip-flop logic
+      const ff = newFFs[ffIndex];
+      if (ff.type === 'sr') {
+        if (ff.inputs.S === 1 && ff.inputs.R === 0) {
+          ff.Q = 1;
+          ff.Qbar = 0;
+        } else if (ff.inputs.S === 0 && ff.inputs.R === 1) {
+          ff.Q = 0;
+          ff.Qbar = 1;
+        }
+      } else if (ff.type === 'd') {
+        if (ff.inputs.CLK === 1) {
+          ff.Q = ff.inputs.D;
+          ff.Qbar = ff.inputs.D ? 0 : 1;
+        }
+      } else if (ff.type === 'jk') {
+        if (ff.inputs.CLK === 1) {
+          if (ff.inputs.J === 1 && ff.inputs.K === 0) {
+            ff.Q = 1;
+            ff.Qbar = 0;
+          } else if (ff.inputs.J === 0 && ff.inputs.K === 1) {
+            ff.Q = 0;
+            ff.Qbar = 1;
+          } else if (ff.inputs.J === 1 && ff.inputs.K === 1) {
+            ff.Q = ff.Q ? 0 : 1;
+            ff.Qbar = ff.Qbar ? 0 : 1;
+          }
+        }
+      } else if (ff.type === 't') {
+        if (ff.inputs.CLK === 1 && ff.inputs.T === 1) {
+          ff.Q = ff.Q ? 0 : 1;
+          ff.Qbar = ff.Qbar ? 0 : 1;
+        }
+      }
+      
+      // Propagate changes through connected flip-flops
+      const connectedFFs = ffConnections.filter(c => c.from === ffId);
+      connectedFFs.forEach(conn => {
+        const targetFFIndex = newFFs.findIndex(ff => ff.id === conn.to);
+        if (targetFFIndex !== -1) {
+          const outputValue = conn.fromPin === 'Q' ? ff.Q : ff.Qbar;
+          newFFs[targetFFIndex].inputs[conn.toPin] = outputValue;
+        }
+      });
+      
+      setCircuitFlipFlops(newFFs);
+    }
+  };
+
+  const removeFlipFlop = (ffId) => {
+    setCircuitFlipFlops(circuitFlipFlops.filter(ff => ff.id !== ffId));
+    setFFConnections(ffConnections.filter(c => c.from !== ffId && c.to !== ffId));
+  };
+
+  const normalizeCode = (code) => {
+    return code.replace(/\s+/g, ' ').trim().toLowerCase();
+  };
+
+  const checkCode = (code, solutions, language) => {
+    if (!code.trim()) {
+      return { correct: false, message: 'Please write some code first!' };
+    }
+
+    const normalized = normalizeCode(code);
+    
+    for (let i = 0; i < solutions.length; i++) {
+      const normalizedSolution = normalizeCode(solutions[i]);
+      
+      // Check if the code matches the solution closely
+      if (normalized === normalizedSolution) {
+        return { correct: true, message: 'Perfect! Your ' + language + ' code is exactly correct.' };
+      }
+      
+      // Check if code contains all key elements of the solution
+      const solutionParts = normalizedSolution.split(/[;\n{}()]+/).filter(p => p.trim().length > 3);
+      const codeParts = normalized.split(/[;\n{}()]+/).filter(p => p.trim().length > 3);
+      
+      let matchCount = 0;
+      for (let part of solutionParts) {
+        if (normalized.includes(part.trim())) {
+          matchCount++;
+        }
+      }
+      
+      if (matchCount >= solutionParts.length * 0.8) {
+        return { correct: true, message: 'Correct! Well done! Your ' + language + ' code is working properly.' };
+      }
+    }
+
+    // Enhanced error checking
+    if (language === 'Python') {
+      if (!code.includes('input')) {
+        return { correct: false, message: "Error: You need to use input() to read values. Example: n = int(input())" };
+      }
+      if (!code.includes('print')) {
+        return { correct: false, message: "Error: You need to use print() to display output. Example: print(result)" };
+      }
+      
+      // Check for common syntax errors
+      if (code.includes('scanf') || code.includes('printf')) {
+        return { correct: false, message: "Error: You're using C syntax. In Python, use input() and print() instead." };
+      }
+      
+      // Check problem-specific requirements
+      const problem = problems[selectedProblem];
+      if (problem.title.includes('Even or Odd') && !code.includes('%')) {
+        return { correct: false, message: "Hint: Use the modulo operator (%) to check if a number is even or odd." };
+      }
+      if (problem.title.includes('Factorial') && (!code.includes('for') && !code.includes('while'))) {
+        return { correct: false, message: "Hint: You need a loop (for or while) to calculate factorial." };
+      }
+      if (problem.title.includes('Prime') && (!code.includes('for') && !code.includes('while'))) {
+        return { correct: false, message: "Hint: You need a loop to check if a number is prime." };
+      }
+      
+    } else {
+      if (!code.includes('stdio.h')) {
+        return { correct: false, message: "Error: You need to include the stdio.h header: #include <stdio.h>" };
+      }
+      if (!code.includes('main')) {
+        return { correct: false, message: "Error: You need a main() function: int main() { ... return 0; }" };
+      }
+      if (!code.includes('scanf') && !code.includes('input')) {
+        return { correct: false, message: "Error: You need to use scanf() to read input values." };
+      }
+      if (!code.includes('printf')) {
+        return { correct: false, message: "Error: You need to use printf() to display output." };
+      }
+      
+      // Check for common syntax errors
+      if (code.includes('input()') || (code.includes('print(') && !code.includes('printf'))) {
+        return { correct: false, message: "Error: You're using Python syntax. In C, use scanf() and printf() instead." };
+      }
+      
+      // Check problem-specific requirements
+      const problem = problems[selectedProblem];
+      if (problem.title.includes('Factorial') && !code.includes('for')) {
+        return { correct: false, message: "Hint: You need a for loop to calculate factorial in C." };
+      }
+    }
+
+    return { correct: false, message: "Error: Your code logic doesn't match the expected solution. Review the pseudocode and try again!" };
+  };
+
+  const handleCompile = () => {
+    const code = selectedLanguage === 'python' ? pythonCode : cCode;
+    const solutions = selectedLanguage === 'python' 
+      ? problems[selectedProblem].pythonSolutions 
+      : problems[selectedProblem].cSolutions;
+    
+    const result = checkCode(code, solutions, selectedLanguage === 'python' ? 'Python' : 'C');
+    setFeedback(result.message);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50">
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6 shadow-lg">
+        <h1 className="text-4xl font-bold text-center mb-4">Learning Platform</h1>
+        <div className="flex justify-center gap-4 flex-wrap">
+          <button
+            onClick={() => setActiveSection('digital')}
+            className={'px-8 py-3 rounded-lg font-semibold transition-all ' + (activeSection === 'digital' ? 'bg-white text-indigo-600 shadow-lg' : 'bg-indigo-500 hover:bg-indigo-400')}
+          >
+            <div className="flex items-center gap-2">
+              <Cpu size={20} />
+              <span>Digital Electronics</span>
+            </div>
+          </button>
+          <button
+            onClick={() => setActiveSection('programming')}
+            className={'px-8 py-3 rounded-lg font-semibold transition-all ' + (activeSection === 'programming' ? 'bg-white text-purple-600 shadow-lg' : 'bg-purple-500 hover:bg-purple-400')}
+          >
+            <div className="flex items-center gap-2">
+              <Code size={20} />
+              <span>Computer Programming</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      {activeSection === 'digital' && (
+        <div className="p-6 max-w-7xl mx-auto">
+          <div className="bg-white rounded-lg shadow-md p-4 mb-6">
+            <div className="flex gap-2 flex-wrap">
+              <button onClick={() => setActiveTab('conversion')} className={'px-4 py-2 rounded-lg font-semibold ' + (activeTab === 'conversion' ? 'bg-indigo-600 text-white' : 'bg-gray-200')}>Number Conversion</button>
+              <button onClick={() => setActiveTab('flipflops')} className={'px-4 py-2 rounded-lg font-semibold ' + (activeTab === 'flipflops' ? 'bg-indigo-600 text-white' : 'bg-gray-200')}>Flip-Flops</button>
+              <button onClick={() => setActiveTab('counters')} className={'px-4 py-2 rounded-lg font-semibold ' + (activeTab === 'counters' ? 'bg-indigo-600 text-white' : 'bg-gray-200')}>Counters</button>
+              <button onClick={() => setActiveTab('gates')} className={'px-4 py-2 rounded-lg font-semibold ' + (activeTab === 'gates' ? 'bg-indigo-600 text-white' : 'bg-gray-200')}>Logic Gates</button>
+            </div>
+          </div>
+
+          {activeTab === 'conversion' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                  <Binary className="text-indigo-600" />
+                  <span>Number System Converter</span>
+                </h2>
+                
+                <div className="mb-4">
+                  <label className="block font-semibold mb-2">Conversion Type:</label>
+                  <select value={conversionType} onChange={(e) => setConversionType(e.target.value)} className="w-full p-3 border-2 border-gray-300 rounded-lg">
+                    <option value="decimal-to-all">Decimal to All Systems</option>
+                    <option value="binary-to-decimal">Binary to All Systems</option>
+                  </select>
+                </div>
+
+                <div className="mb-4">
+                  <label className="block font-semibold mb-2">Enter Number:</label>
+                  <input type="text" value={inputNumber} onChange={(e) => setInputNumber(e.target.value)} placeholder="Enter number" className="w-full p-3 border-2 border-gray-300 rounded-lg" />
+                </div>
+
+                <button onClick={handleConversion} className="w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 font-semibold">Convert</button>
+
+                {conversionResult && typeof conversionResult === 'object' && (
+                  <div className="mt-4 space-y-3">
+                    <div className="p-4 bg-blue-50 border-2 border-blue-500 rounded-lg">
+                      <h3 className="font-bold text-sm mb-1">Decimal:</h3>
+                      <p className="text-2xl font-mono font-bold text-blue-700">{conversionResult.decimal}</p>
+                    </div>
+                    <div className="p-4 bg-green-50 border-2 border-green-500 rounded-lg">
+                      <h3 className="font-bold text-sm mb-1">Binary:</h3>
+                      <p className="text-2xl font-mono font-bold text-green-700">{conversionResult.binary}</p>
+                    </div>
+                    <div className="p-4 bg-purple-50 border-2 border-purple-500 rounded-lg">
+                      <h3 className="font-bold text-sm mb-1">Hexadecimal:</h3>
+                      <p className="text-2xl font-mono font-bold text-purple-700">{conversionResult.hexadecimal}</p>
+                    </div>
+                    <div className="p-4 bg-orange-50 border-2 border-orange-500 rounded-lg">
+                      <h3 className="font-bold text-sm mb-1">Octal:</h3>
+                      <p className="text-2xl font-mono font-bold text-orange-700">{conversionResult.octal}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h3 className="text-xl font-bold mb-4">Conversion Steps:</h3>
+                {conversionSteps.length > 0 ? (
+                  <div className="space-y-4">
+                    {conversionSteps.map((section, idx) => (
+                      <div key={idx} className="border-2 border-gray-200 rounded-lg p-4">
+                        <h4 className="font-bold text-lg mb-2 text-indigo-600">{section.type} Conversion:</h4>
+                        <div className="space-y-2">
+                          {section.steps.map((step, stepIdx) => (
+                            <div key={stepIdx} className="p-3 bg-blue-50 rounded border-l-4 border-blue-500">
+                              <p className="font-mono text-sm">{step}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500">Enter a number and click Convert to see the steps</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'flipflops' && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                  <Zap className="text-yellow-600" />
+                  <span>Flip-Flops Circuit Builder</span>
+                </h2>
+
+                <div className="mb-6">
+                  <h3 className="font-bold text-lg mb-3">Available Flip-Flops (Drag to Circuit Area):</h3>
+                  <div className="flex gap-3 flex-wrap">
+                    {['sr', 'jk', 'd', 't'].map(type => (
+                      <div
+                        key={type}
+                        draggable
+                        onDragStart={() => setDraggedFlipFlop(type)}
+                        className="flex flex-col items-center p-2 bg-gradient-to-b from-yellow-100 to-yellow-200 border-2 border-yellow-500 rounded-lg cursor-move hover:shadow-lg transform hover:scale-105 transition-all"
+                      >
+                        <div className="w-12 h-12 bg-white border-2 border-yellow-600 rounded flex items-center justify-center mb-1">
+                          <span className="text-sm font-bold text-yellow-800">{type.toUpperCase()}</span>
+                        </div>
+                        <span className="text-xs font-bold text-yellow-800">{type.toUpperCase()}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mb-4 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                  <h4 className="font-bold text-sm mb-2 text-yellow-800">📋 Easy Connection Mode:</h4>
+                  <ul className="text-sm text-yellow-900 space-y-1">
+                    <li>• <strong>Step 1:</strong> Click "Connect" button on OUTPUT side (Q or Q̄) of first flip-flop</li>
+                    <li>• <strong>Step 2:</strong> Click "Connect" button on INPUT side of second flip-flop</li>
+                    <li>• <strong>Toggle inputs:</strong> Click the colored input buttons to change values</li>
+                    <li>• <strong>Clock:</strong> Toggle CLK to trigger state changes</li>
+                    <li>• <strong>Remove:</strong> Click the ✕ button on any flip-flop</li>
+                  </ul>
+                </div>
+
+                <div
+                  className="min-h-96 bg-gradient-to-br from-gray-50 to-gray-100 border-4 border-dashed border-gray-400 rounded-lg p-6 relative overflow-hidden"
+                  style={{ minHeight: '500px' }}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (draggedFlipFlop) {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = e.clientX - rect.left;
+                      const y = e.clientY - rect.top;
+                      
+                      let inputs = {};
+                      if (draggedFlipFlop === 'sr') {
+                        inputs = { S: 0, R: 0 };
+                      } else if (draggedFlipFlop === 'd') {
+                        inputs = { D: 0, CLK: 0 };
+                      } else if (draggedFlipFlop === 'jk') {
+                        inputs = { J: 0, K: 0, CLK: 0 };
+                      } else if (draggedFlipFlop === 't') {
+                        inputs = { T: 0, CLK: 0 };
+                      }
+                      
+                      setCircuitFlipFlops([...circuitFlipFlops, {
+                        id: nextFlipFlopId,
+                        type: draggedFlipFlop,
+                        x: x - 60,
+                        y: y - 50,
+                        inputs: inputs,
+                        Q: 0,
+                        Qbar: 1
+                      }]);
+                      setNextFlipFlopId(nextFlipFlopId + 1);
+                      setDraggedFlipFlop(null);
+                    }
+                  }}
+                >
+                  {circuitFlipFlops.length === 0 && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <p className="text-lg font-semibold text-gray-400">Drop flip-flops here to build your circuit</p>
+                    </div>
+                  )}
+
+                  {/* Draw connection lines */}
+                  <svg className="absolute inset-0 pointer-events-none" style={{ width: '100%', height: '100%' }}>
+                    {ffConnections.map((conn, idx) => {
+                      const fromFF = circuitFlipFlops.find(ff => ff.id === conn.from);
+                      const toFF = circuitFlipFlops.find(ff => ff.id === conn.to);
+                      if (!fromFF || !toFF) return null;
+                      
+                      const fromX = fromFF.x + 120;
+                      const fromY = fromFF.y + (conn.fromPin === 'Q' ? 30 : 55);
+                      const toX = toFF.x;
+                      const toInputs = Object.keys(toFF.inputs);
+                      const toInputIndex = toInputs.indexOf(conn.toPin);
+                      const toY = toFF.y + 20 + (toInputIndex * 22);
+                      
+                      return (
+                        <g key={idx}>
+                          <line
+                            x1={fromX}
+                            y1={fromY}
+                            x2={toX}
+                            y2={toY}
+                            stroke="#eab308"
+                            strokeWidth="3"
+                            markerEnd="url(#arrowhead-ff)"
+                          />
+                          <circle cx={fromX} cy={fromY} r="4" fill="#eab308" />
+                          <circle cx={toX} cy={toY} r="4" fill="#eab308" />
+                        </g>
+                      );
+                    })}
+                    <defs>
+                      <marker id="arrowhead-ff" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#eab308" />
+                      </marker>
+                    </defs>
+                  </svg>
+
+                  {/* Render flip-flops */}
+                  {circuitFlipFlops.map(ff => (
+                    <div
+                      key={ff.id}
+                      style={{ position: 'absolute', left: ff.x, top: ff.y }}
+                      className="bg-white border-2 border-yellow-600 rounded-lg shadow-lg"
+                    >
+                      <div className="flex items-center justify-between px-2 py-1 bg-yellow-600 text-white rounded-t-lg">
+                        <span className="font-bold text-xs">{ff.type.toUpperCase()}</span>
+                        <button
+                          onClick={() => removeFlipFlop(ff.id)}
+                          className="text-white hover:text-red-300 text-xs font-bold w-4 h-4 flex items-center justify-center"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      
+                      <div className="p-2 flex items-center gap-2">
+                        {/* Input pins */}
+                        <div className="flex flex-col gap-1">
+                          {Object.keys(ff.inputs).map((inputKey, idx) => (
+                            <div key={inputKey} className="flex items-center gap-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (ffConnectingFrom && ffConnectingFrom.isOutput) {
+                                    completeFFConnection(ff.id, inputKey);
+                                  }
+                                }}
+                                disabled={!ffConnectionMode}
+                                className={'px-1 py-1 rounded text-xs font-bold transition-all ' + (ffConnectionMode && ffConnectingFrom ? 'bg-green-500 text-white hover:bg-green-600 cursor-pointer animate-pulse' : 'bg-gray-300 text-gray-500')}
+                                title={ffConnectionMode ? "Click to complete connection" : "Start connection from output first"}
+                              >
+                                {ffConnectionMode && ffConnectingFrom ? '📍' : '⚪'}
+                              </button>
+                              <button
+                                onClick={() => updateFlipFlopInput(ff.id, inputKey, ff.inputs[inputKey] ? 0 : 1)}
+                                className={'px-1 py-1 rounded text-xs font-bold min-w-10 ' + (ff.inputs[inputKey] ? 'bg-green-500 text-white' : 'bg-red-500 text-white')}
+                              >
+                                {inputKey}:{ff.inputs[inputKey]}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Flip-flop symbol */}
+                        <div className="w-14 h-16 bg-yellow-50 border-2 border-yellow-600 rounded flex items-center justify-center">
+                          <span className="text-lg font-bold text-yellow-800">{ff.type.toUpperCase()}</span>
+                        </div>
+
+                        {/* Output pins */}
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-center gap-1">
+                            <div className={'px-1 py-1 rounded text-xs font-bold min-w-8 text-center ' + (ff.Q ? 'bg-green-500 text-white' : 'bg-red-500 text-white')}>
+                              Q:{ff.Q}
+                            </div>
+                            <button
+                              onClick={() => startFFConnection(ff.id, true, 'Q')}
+                              disabled={ffConnectionMode}
+                              className={'px-1 py-1 rounded text-xs font-bold transition-all ' + (ffConnectionMode && ffConnectingFrom?.flipFlopId === ff.id && ffConnectingFrom?.pinType === 'Q' ? 'bg-yellow-400 text-yellow-900 cursor-not-allowed' : ffConnectionMode ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-yellow-500 text-white hover:bg-yellow-600 cursor-pointer')}
+                              title={ffConnectionMode ? "Connection in progress..." : "Click to start connection"}
+                            >
+                              {ffConnectingFrom?.flipFlopId === ff.id && ffConnectingFrom?.pinType === 'Q' ? '⚡' : '🔌'}
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <div className={'px-1 py-1 rounded text-xs font-bold min-w-8 text-center ' + (ff.Qbar ? 'bg-green-500 text-white' : 'bg-red-500 text-white')}>
+                              Q̄:{ff.Qbar}
+                            </div>
+                            <button
+                              onClick={() => startFFConnection(ff.id, true, 'Qbar')}
+                              disabled={ffConnectionMode}
+                              className={'px-1 py-1 rounded text-xs font-bold transition-all ' + (ffConnectionMode && ffConnectingFrom?.flipFlopId === ff.id && ffConnectingFrom?.pinType === 'Qbar' ? 'bg-yellow-400 text-yellow-900 cursor-not-allowed' : ffConnectionMode ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-yellow-500 text-white hover:bg-yellow-600 cursor-pointer')}
+                              title={ffConnectionMode ? "Connection in progress..." : "Click to start connection"}
+                            >
+                              {ffConnectingFrom?.flipFlopId === ff.id && ffConnectingFrom?.pinType === 'Qbar' ? '⚡' : '🔌'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex gap-3 flex-wrap">
+                  <button
+                    onClick={() => {
+                      setCircuitFlipFlops([]);
+                      setFFConnections([]);
+                      setFFConnectingFrom(null);
+                      setFFConnectionMode(false);
+                    }}
+                    className="px-6 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 font-semibold"
+                  >
+                    Clear Circuit
+                  </button>
+                  {ffConnectingFrom && (
+                    <button
+                      onClick={() => {
+                        setFFConnectingFrom(null);
+                        setFFConnectionMode(false);
+                      }}
+                      className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 font-semibold"
+                    >
+                      Cancel Connection
+                    </button>
+                  )}
+                  <div className="flex-1 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-center justify-between">
+                    <p className="text-sm text-gray-700">
+                      <strong>Flip-Flops:</strong> {circuitFlipFlops.length} | <strong>Connections:</strong> {ffConnections.length}
+                    </p>
+                    {ffConnectingFrom && (
+                      <span className="text-sm font-bold text-green-600 animate-pulse">
+                        👆 Click a green "📍" button on an input to complete connection
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                  <Zap className="text-yellow-600" />
+                  <span>Flip-Flops Reference</span>
+                </h2>
+              
+                <div className="mb-6">
+                  <label className="block font-semibold mb-2">Select Flip-Flop Type:</label>
+                  <div className="flex gap-2 flex-wrap">
+                    {['sr', 'jk', 'd', 't'].map(type => (
+                      <button key={type} onClick={() => setSelectedFlipFlop(type)} className={'px-6 py-2 rounded-lg font-semibold ' + (selectedFlipFlop === type ? 'bg-yellow-600 text-white' : 'bg-gray-200')}>
+                        {type.toUpperCase()}-Flip Flop
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-6 bg-yellow-50 rounded-lg border-2 border-yellow-200">
+                    <h3 className="font-bold text-lg mb-3">{selectedFlipFlop.toUpperCase()}-Flip Flop</h3>
+                    {selectedFlipFlop === 'sr' && (
+                      <div>
+                        <p className="mb-2"><strong>Function:</strong> Set-Reset Flip-Flop</p>
+                        <p className="mb-2"><strong>Inputs:</strong> S (Set), R (Reset)</p>
+                        <p className="mb-2"><strong>Truth Table:</strong></p>
+                        <table className="w-full border-collapse border">
+                          <thead><tr className="bg-yellow-200"><th className="border p-2">S</th><th className="border p-2">R</th><th className="border p-2">Q</th></tr></thead>
+                          <tbody>
+                            <tr><td className="border p-2">0</td><td className="border p-2">0</td><td className="border p-2">No Change</td></tr>
+                            <tr><td className="border p-2">0</td><td className="border p-2">1</td><td className="border p-2">0</td></tr>
+                            <tr><td className="border p-2">1</td><td className="border p-2">0</td><td className="border p-2">1</td></tr>
+                            <tr><td className="border p-2">1</td><td className="border p-2">1</td><td className="border p-2">Invalid</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {selectedFlipFlop === 'jk' && <div><p className="mb-2"><strong>Function:</strong> J-K Flip-Flop</p><p className="mb-2"><strong>Inputs:</strong> J, K</p><p className="mb-4">The JK flip-flop is a versatile flip-flop that eliminates the invalid state of SR flip-flop.</p><p><strong>Applications:</strong> Counters, shift registers</p></div>}
+                    {selectedFlipFlop === 'd' && <div><p className="mb-2"><strong>Function:</strong> Data/Delay Flip-Flop</p><p className="mb-2"><strong>Input:</strong> D (Data)</p><p className="mb-4">The D flip-flop stores the value on the D input when the clock edge occurs.</p><p><strong>Applications:</strong> Data storage, memory elements</p></div>}
+                    {selectedFlipFlop === 't' && <div><p className="mb-2"><strong>Function:</strong> Toggle Flip-Flop</p><p className="mb-2"><strong>Input:</strong> T (Toggle)</p><p className="mb-4">When T=1, the output toggles. When T=0, the output remains the same.</p><p><strong>Applications:</strong> Frequency division, counters</p></div>}
+                  </div>
+
+                  <div className="p-6 bg-blue-50 rounded-lg border-2 border-blue-200">
+                    <h3 className="font-bold text-lg mb-3">Key Concepts</h3>
+                    <ul className="space-y-2">
+                      <li>• <strong>Clock Signal:</strong> Synchronizes the flip-flop operation</li>
+                      <li>• <strong>Edge Triggering:</strong> Changes occur on rising or falling edge</li>
+                      <li>• <strong>Sequential Logic:</strong> Output depends on current input and previous state</li>
+                      <li>• <strong>Memory Element:</strong> Stores one bit of information</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'counters' && (
+            <div className="bg-white rounded-lg shadow-lg p-6">
+              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                <CircuitBoard className="text-green-600" />
+                <span>Counters</span>
+              </h2>
+              
+              <div className="mb-6">
+                <label className="block font-semibold mb-2">Select Counter Type:</label>
+                <div className="flex gap-2 flex-wrap">
+                  {['up', 'down', 'updown', 'ring', 'johnson'].map(type => (
+                    <button key={type} onClick={() => setSelectedCounter(type)} className={'px-6 py-2 rounded-lg font-semibold ' + (selectedCounter === type ? 'bg-green-600 text-white' : 'bg-gray-200')}>
+                      {type.charAt(0).toUpperCase() + type.slice(1)} Counter
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-6 bg-green-50 rounded-lg border-2 border-green-200">
+                  <h3 className="font-bold text-lg mb-3">{selectedCounter.toUpperCase()} Counter</h3>
+                  {selectedCounter === 'up' && <div><p className="mb-3"><strong>Function:</strong> Counts upward from 0 to maximum value</p><p className="mb-3"><strong>Example Sequence (3-bit):</strong></p><p className="font-mono bg-white p-3 rounded">000 → 001 → 010 → 011 → 100 → 101 → 110 → 111</p></div>}
+                  {selectedCounter === 'down' && <div><p className="mb-3"><strong>Function:</strong> Counts downward from maximum to 0</p><p className="mb-3"><strong>Example Sequence (3-bit):</strong></p><p className="font-mono bg-white p-3 rounded">111 → 110 → 101 → 100 → 011 → 010 → 001 → 000</p></div>}
+                  {selectedCounter === 'updown' && <div><p className="mb-3"><strong>Function:</strong> Can count both up and down based on control signal</p><p className="mb-3">Has an additional input to select counting direction</p></div>}
+                  {selectedCounter === 'ring' && <div><p className="mb-3"><strong>Function:</strong> Circulates a single bit through stages</p><p className="mb-3"><strong>Example Sequence (4-bit):</strong></p><p className="font-mono bg-white p-3 rounded">1000 → 0100 → 0010 → 0001 → 1000</p></div>}
+                  {selectedCounter === 'johnson' && <div><p className="mb-3"><strong>Function:</strong> Modified ring counter with inverted feedback</p><p className="mb-3"><strong>Example Sequence (4-bit):</strong></p><p className="font-mono bg-white p-3 rounded">0000 → 1000 → 1100 → 1110 → 1111</p></div>}
+                </div>
+
+                <div className="p-6 bg-purple-50 rounded-lg border-2 border-purple-200">
+                  <h3 className="font-bold text-lg mb-3">Counter Characteristics</h3>
+                  <ul className="space-y-3">
+                    <li>• <strong>Modulus:</strong> Number of states in counting sequence</li>
+                    <li>• <strong>Synchronous:</strong> All flip-flops triggered simultaneously</li>
+                    <li>• <strong>Asynchronous:</strong> Flip-flops triggered sequentially</li>
+                    <li>• <strong>Preset/Clear:</strong> Initialize counter to specific value</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'gates' && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-lg shadow-lg p-6">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                  <Zap className="text-blue-600" />
+                  <span>Logic Gates Circuit Builder</span>
+                </h2>
+
+                <div className="mb-6">
+                  <h3 className="font-bold text-lg mb-3">Available Gates (Drag to Circuit Area):</h3>
+                  <div className="flex gap-3 flex-wrap">
+                    {['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR', 'XNOR'].map(gate => (
+                      <div
+                        key={gate}
+                        draggable
+                        onDragStart={() => setDraggedGate(gate)}
+                        className="flex flex-col items-center p-3 bg-gradient-to-b from-blue-100 to-blue-200 border-2 border-blue-400 rounded-lg cursor-move hover:shadow-lg transform hover:scale-105 transition-all"
+                      >
+                        <div className="mb-1">{getGateSymbol(gate)}</div>
+                        <span className="text-xs font-bold text-blue-800">{gate}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mb-4 p-4 bg-yellow-50 border-2 border-yellow-300 rounded-lg">
+                  <h4 className="font-bold text-sm mb-2 text-yellow-800">📋 Easy Connection Mode:</h4>
+                  <ul className="text-sm text-yellow-900 space-y-1">
+                    <li>• <strong>Step 1:</strong> Click "Connect" button on output (right side) of first gate</li>
+                    <li>• <strong>Step 2:</strong> Click "Connect" button on input (left side) of second gate</li>
+                    <li>• <strong>Toggle inputs:</strong> Click the colored A/B buttons to change values</li>
+                    <li>• <strong>Remove:</strong> Click the ✕ button on any gate</li>
+                  </ul>
+                </div>
+
+                <div
+                  className="min-h-96 bg-gradient-to-br from-gray-50 to-gray-100 border-4 border-dashed border-gray-400 rounded-lg p-6 relative overflow-hidden"
+                  style={{ minHeight: '500px' }}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (draggedGate) {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = e.clientX - rect.left;
+                      const y = e.clientY - rect.top;
+                      
+                      setCircuitGates([...circuitGates, {
+                        id: nextGateId,
+                        type: draggedGate,
+                        x: x - 50,
+                        y: y - 30,
+                        inputs: draggedGate === 'NOT' ? [0] : [0, 0],
+                        output: 0
+                      }]);
+                      setNextGateId(nextGateId + 1);
+                      setDraggedGate(null);
+                    }
+                  }}
+                >
+                  {circuitGates.length === 0 && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <p className="text-lg font-semibold text-gray-400">Drop gates here to build your circuit</p>
+                    </div>
+                  )}
+
+                  {/* Draw connection lines */}
+                  <svg className="absolute inset-0 pointer-events-none" style={{ width: '100%', height: '100%' }}>
+                    {connections.map((conn, idx) => {
+                      const fromGate = circuitGates.find(g => g.id === conn.from);
+                      const toGate = circuitGates.find(g => g.id === conn.to);
+                      if (!fromGate || !toGate) return null;
+                      
+                      const fromX = fromGate.x + 120;
+                      const fromY = fromGate.y + 30;
+                      const toX = toGate.x;
+                      const toY = toGate.y + (conn.toInput === 0 ? 15 : 45);
+                      
+                      return (
+                        <g key={idx}>
+                          <line
+                            x1={fromX}
+                            y1={fromY}
+                            x2={toX}
+                            y2={toY}
+                            stroke="#3b82f6"
+                            strokeWidth="3"
+                            markerEnd="url(#arrowhead)"
+                          />
+                          <circle cx={fromX} cy={fromY} r="4" fill="#3b82f6" />
+                          <circle cx={toX} cy={toY} r="4" fill="#3b82f6" />
+                        </g>
+                      );
+                    })}
+                    <defs>
+                      <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#3b82f6" />
+                      </marker>
+                    </defs>
+                  </svg>
+
+                  {/* Render gates */}
+                  {circuitGates.map(gate => (
+                    <div
+                      key={gate.id}
+                      style={{ position: 'absolute', left: gate.x, top: gate.y }}
+                      className="bg-white border-3 border-blue-600 rounded-lg shadow-xl"
+                    >
+                      <div className="flex items-center justify-between px-2 py-1 bg-blue-600 text-white rounded-t-lg">
+                        <span className="font-bold text-xs">{gate.type}</span>
+                        <button
+                          onClick={() => removeGate(gate.id)}
+                          className="text-white hover:text-red-300 text-sm font-bold w-5 h-5 flex items-center justify-center"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      
+                      <div className="p-2 flex items-center gap-2">
+                        {/* Input pins */}
+                        <div className="flex flex-col gap-3">
+                          {gate.inputs.map((input, idx) => (
+                            <div key={idx} className="flex items-center gap-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (connectingFrom && connectingFrom.isOutput) {
+                                    completeConnection(gate.id, idx);
+                                  }
+                                }}
+                                disabled={!connectionMode}
+                                className={'px-3 py-2 rounded text-xs font-bold transition-all ' + (connectionMode && connectingFrom ? 'bg-green-500 text-white hover:bg-green-600 cursor-pointer animate-pulse' : 'bg-gray-300 text-gray-600')}
+                                title={connectionMode ? "Click to complete connection" : "Start connection from output first"}
+                              >
+                                {connectionMode && connectingFrom ? '📍 Connect' : '⚪'}
+                              </button>
+                              <button
+                                onClick={() => updateGateOutput(gate.id, idx, input ? 0 : 1)}
+                                className={'px-2 py-1 rounded text-xs font-bold min-w-8 ' + (input ? 'bg-green-500 text-white' : 'bg-red-500 text-white')}
+                              >
+                                {gate.type === 'NOT' ? 'IN' : String.fromCharCode(65 + idx)}: {input}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Gate symbol */}
+                        <div className="mx-2">
+                          {getGateSymbol(gate.type)}
+                        </div>
+
+                        {/* Output pin */}
+                        <div className="flex flex-col items-center gap-1">
+                          <button
+                            onClick={() => startConnection(gate.id, true, 0)}
+                            disabled={connectionMode}
+                            className={'px-3 py-2 rounded text-xs font-bold transition-all ' + (connectionMode && connectingFrom?.gateId === gate.id ? 'bg-yellow-400 text-yellow-900 cursor-not-allowed' : connectionMode ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600 curso
